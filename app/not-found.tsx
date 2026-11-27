@@ -9,8 +9,8 @@ export default function NotFound() {
           Country Not Found
         </h2>
         <p className="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
-          Looks like this destination hasn't been explored yet. 
-          Return to the globe and select a country I've visited!
+          Looks like this destination hasn&rsquo;t been explored yet. 
+          Return to the globe and select a country I&rsquo;ve visited!
         </p>
         <Link
           href="/#globe"

@@ -15,7 +15,7 @@ export default function UnderConstruction({ countryCode }: UnderConstructionProp
           Under Construction
         </h1>
         <p className="text-gray-400 text-lg mb-4 max-w-2xl mx-auto">
-          I've been to this amazing country, but I'm still working on organizing 
+          I&rsquo;ve been to this amazing country, but I&rsquo;m still working on organizing 
           my photos and stories.
         </p>
         <p className="text-gray-500 text-sm mb-8">

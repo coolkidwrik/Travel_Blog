@@ -8,10 +8,10 @@ export default function CountryNotFound() {
           <span className="text-8xl">🗺️</span>
         </div>
         <h1 className="text-5xl font-bold text-white mb-4">
-          Haven't Been Here Yet
+          Haven&rsquo;t Been Here Yet
         </h1>
         <p className="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
-          This country is on my bucket list, but I haven't visited yet. 
+          This country is on my bucket list, but I haven&rsquo;t visited yet. 
           Check out the places I have explored!
         </p>
         <div className="flex gap-4 justify-center">
