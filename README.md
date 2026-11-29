@@ -14,6 +14,7 @@ Spin the globe, click a country, and read the stories and photos from that trip.
 ![Sanity](https://img.shields.io/badge/Sanity_CMS-F03E2F?logo=sanity&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_v4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deployed_on_Vercel-000000?logo=vercel&logoColor=white)
+[![CI](https://github.com/coolkidwrik/Travel_Blog/actions/workflows/ci.yml/badge.svg)](https://github.com/coolkidwrik/Travel_Blog/actions/workflows/ci.yml)
 
 <img src="docs/demo.gif" alt="Rotating the 3D globe and clicking countries to open their travel pages" width="720" />
 
@@ -81,6 +82,7 @@ Explicit `renderOrder` values back up the layering. As a bonus, the gaps give th
 | Styling | Tailwind CSS v4 |
 | Images | `next/image` with the Sanity CDN, WebP assets |
 | Tooling | ESLint 9 (`eslint-config-next`), Turbopack (`raw-loader` rule for `.glsl` files) |
+| CI | GitHub Actions (lint → type check → build on every push and PR) |
 | Hosting | Vercel |
 
 ## Architecture
@@ -129,12 +131,14 @@ flowchart LR
 ├── sanity/schemaTypes/         # CMS content schema
 ├── data/countries.ts           # Data access layer + visited/lived lists
 ├── types/glsl.d.ts             # Module typing for .glsl imports
+├── .github/workflows/ci.yml    # CI pipeline (lint, type check, build)
+├── .nvmrc                      # Node version shared by local dev and CI
 └── sanity.config.ts            # Studio config (served at /admin)
 ```
 
 ## Running locally
 
-**Prerequisites:** Node.js 20.9+ (developed on Node 22) and a Sanity project.
+**Prerequisites:** Node.js 22 (see `.nvmrc`) and a Sanity project.
 
 ```bash
 git clone https://github.com/coolkidwrik/Travel_Blog.git
@@ -150,10 +154,33 @@ NEXT_PUBLIC_SANITY_DATASET=production
 ```
 
 ```bash
-npm run dev      # http://localhost:3000  (Studio at /admin)
-npm run build    # production build
-npm run lint
+npm run dev        # http://localhost:3000  (Studio at /admin)
+npm run lint       # ESLint
+npm run typecheck  # TypeScript, no emit
+npm run build      # production build
 ```
+
+Run `nvm use` to switch to the Node version in `.nvmrc`.
+
+## Continuous integration
+
+Every push and pull request to `main` or `dev` runs a GitHub Actions workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) that has to pass before changes are merged:
+
+| Step | Command | What it catches |
+|---|---|---|
+| Install | `npm ci` | Lockfile drift; installs exactly what `package-lock.json` specifies |
+| Lint | `npm run lint` | ESLint with Next.js Core Web Vitals and React Compiler rules (impure renders, unsafe mutations, accessibility issues) |
+| Type check | `npm run typecheck` | TypeScript errors in strict mode, including typed Sanity query results |
+| Build | `npm run build` | Anything that breaks a production build, including static generation of country pages from live Sanity data |
+
+Details:
+
+- **Same Node version everywhere:** CI reads `.nvmrc`, so it runs the same Node version as local development.
+- **Fast feedback:** npm dependencies and the Next.js build cache are cached between runs, and a newer push cancels any run still in progress for the same branch.
+- **Least privilege:** the workflow only has read access to the repo.
+- **Configuration:** the Sanity project ID comes from a GitHub Actions repository variable (`NEXT_PUBLIC_SANITY_PROJECT_ID`, plus optionally `NEXT_PUBLIC_SANITY_DATASET`), matching how the environment is set up on Vercel.
+
+Vercel still handles deployment. CI's job is to make sure nothing broken reaches `main`.
 
 ## Adding a new country
 
@@ -167,7 +194,6 @@ npm run lint
 - [ ] Hover tooltips and a fly-to camera animation on the globe
 - [ ] Generated types for GROQ queries with Sanity TypeGen
 - [ ] Rich text trip stories with Portable Text
-- [ ] CI (lint, type check, build) with GitHub Actions
 
 ## Credits
 
