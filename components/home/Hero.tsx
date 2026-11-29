@@ -34,7 +34,7 @@ export default function Hero() {
       {/* Content */}
       <div className="relative z-20 container mx-auto px-4 text-center">
         <h1 className="text-5xl font-bold mb-6">
-          C.K.Wrik's Travel Blog
+          C.K.Wrik&rsquo;s Travel Blog
         </h1>
         <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">
           Join me on my journey to places all over the globe

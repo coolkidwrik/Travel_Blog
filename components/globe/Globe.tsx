@@ -9,6 +9,18 @@ import { IslandBlobMarker } from "./IslandBlobMarker";
 import type { SelectedCountry, CountryColors } from "./types";
 import worldGeoJson from "./world.geo.json";
 
+// Minimal GeoJSON typing for the Natural Earth fields the globe uses
+type LngLat = [number, number];
+type PolygonCoords = LngLat[][]; // [outerRing, ...holeRings]
+type CountryFeature = {
+    properties: { ADM0_A3: string; ISO_A3: string; ADMIN: string };
+    geometry:
+        | { type: "Polygon"; coordinates: PolygonCoords }
+        | { type: "MultiPolygon"; coordinates: PolygonCoords[] };
+};
+
+const countryFeatures = (worldGeoJson as unknown as { features: CountryFeature[] }).features;
+
 type GlobeProps = {
     countryColors: CountryColors;
     selectedCountry: SelectedCountry | null;
@@ -26,7 +38,7 @@ export function Globe({ countryColors, selectedCountry, onCountrySelectAction }:
 
         const allBorderPoints: THREE.Vector3[] = [];
 
-        worldGeoJson.features.forEach((feature: any, index: number) => {
+        countryFeatures.forEach((feature, index) => {
             const id =
                 feature.properties.ADM0_A3 && feature.properties.ADM0_A3 !== "-99"
                 ? feature.properties.ADM0_A3
@@ -38,14 +50,14 @@ export function Globe({ countryColors, selectedCountry, onCountrySelectAction }:
             const indices: number[] = [];
             let vertexOffset = 0;
 
-            const polygons =
+            const polygons: PolygonCoords[] =
                 feature.geometry.type === "MultiPolygon"
                 ? feature.geometry.coordinates
                 : [feature.geometry.coordinates];
 
-            polygons.forEach((polygon: any) => {
-                const outerRing: [number, number][] = polygon[0];
-                const holeRings: [number, number][][] = polygon.slice(1);
+            polygons.forEach((polygon) => {
+                const outerRing = polygon[0];
+                const holeRings = polygon.slice(1);
 
                 const contour = outerRing.map(([lng, lat]) => new THREE.Vector2(lng, lat));
                 const holes = holeRings.map((ring) => 

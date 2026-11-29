@@ -1,4 +1,7 @@
 import { client } from './client'
+import type { CountryData } from '@/data/countries'
+
+type CountryCode = { code: string }
 
 export async function getAllCountries() {
   return client.fetch(`
@@ -12,7 +15,7 @@ export async function getAllCountries() {
 }
 
 export async function getCountryByCode(code: string) {
-  return client.fetch(
+  return client.fetch<CountryData | null>(
     `
     *[_type == "country" && lower(code) == lower($code)][0] {
       code,
@@ -52,7 +55,7 @@ export async function getCountryByCode(code: string) {
 }
 
 export async function getCountriesByStatus(status: 'lived' | 'visited') {
-  return client.fetch(
+  return client.fetch<Array<CountryCode & { name: string }>>(
     `
     *[_type == "country" && status == $status] {
       code,
@@ -64,16 +67,16 @@ export async function getCountriesByStatus(status: 'lived' | 'visited') {
 }
 
 export async function getAllCountryCodes() {
-  const countries = await client.fetch(`
+  const countries = await client.fetch<CountryCode[]>(`
     *[_type == "country"] {
       code
     }
   `)
-  return countries.map((c: any) => c.code.toLowerCase())
+  return countries.map((c) => c.code.toLowerCase())
 }
 
 export async function countryExists(code: string): Promise<boolean> {
-  const result = await client.fetch(
+  const result = await client.fetch<number>(
     `
     count(*[_type == "country" && lower(code) == lower($code)])
   `,

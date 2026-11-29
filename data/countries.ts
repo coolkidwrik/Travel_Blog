@@ -4,18 +4,17 @@ import {
   getAllCountryCodes as getSanityCodes,
   countryExists 
 } from '@/lib/sanity/queries'
-
-// import { SanityImageSource } from '@sanity/image-url/lib/types/types';
+import type { SanityImageSource } from '@sanity/image-url'
 
 export type TripContentBlock = 
   | { type: 'text'; text: string }
-  | { type: 'image'; url: string; caption: string; alt: string; _rawImage?: any }
+  | { type: 'image'; url: string; caption: string; alt: string; _rawImage?: SanityImageSource }
 
 export type CountryData = {
   code: string
   name: string
   tagline: string
-  featuredImage?: any // SanityImageSource
+  featuredImage?: SanityImageSource
   trip: {
     date: string
     duration: string
@@ -26,7 +25,7 @@ export type CountryData = {
     url: string
     caption: string
     alt: string
-    _rawImage?: any // SanityImageSource
+    _rawImage?: SanityImageSource
   }>
 }
 
@@ -98,7 +97,7 @@ export async function hasCountryData(code: string): Promise<boolean> {
 export async function getLivedCountries(): Promise<string[]> {
   try {
     const countries = await getCountriesByStatus('lived')
-    return countries.map((c: any) => c.code)
+    return countries.map((c) => c.code)
   } catch (error) {
     console.error('Error fetching lived countries:', error)
     return LIVED_COUNTRIES
@@ -108,7 +107,7 @@ export async function getLivedCountries(): Promise<string[]> {
 export async function getVisitedCountries(): Promise<string[]> {
   try {
     const countries = await getCountriesByStatus('visited')
-    return countries.map((c: any) => c.code)
+    return countries.map((c) => c.code)
   } catch (error) {
     console.error('Error fetching visited countries:', error)
     return VISITED_COUNTRIES

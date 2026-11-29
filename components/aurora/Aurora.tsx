@@ -18,13 +18,13 @@ interface AuroraProps {
   speed?: number;
 }
 
-export default function Aurora(props: AuroraProps) {
-  const {
-    colorStops = ["#5227FF", "#7cff67", "#5227FF"],
-    amplitude = 1.0,
-    blend = 0.5,
-  } = props;
+const DEFAULT_COLOR_STOPS = ["#5227FF", "#7cff67", "#5227FF"];
+const DEFAULT_AMPLITUDE = 1.0;
+const DEFAULT_BLEND = 0.5;
 
+export default function Aurora(props: AuroraProps) {
+  // Props are read through a ref inside the animation loop, so changing them
+  // updates the shader live without tearing down and recreating the WebGL context.
   const propsRef = useRef<AuroraProps>(props);
   propsRef.current = props;
 
@@ -33,6 +33,13 @@ export default function Aurora(props: AuroraProps) {
   useEffect(() => {
     const ctn = ctnDom.current;
     if (!ctn) return;
+
+    // Initial values; later changes are picked up from propsRef each frame
+    const {
+      colorStops = DEFAULT_COLOR_STOPS,
+      amplitude = DEFAULT_AMPLITUDE,
+      blend = DEFAULT_BLEND,
+    } = propsRef.current;
 
     const renderer = new Renderer({
       alpha: true,
@@ -47,8 +54,6 @@ export default function Aurora(props: AuroraProps) {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     gl.canvas.style.backgroundColor = "transparent";
-
-    let program: Program | undefined;
 
     function resize() {
       if (!ctn) return;
@@ -71,7 +76,7 @@ export default function Aurora(props: AuroraProps) {
       delete geometry.attributes.uv;
     }
 
-    program = new Program(gl, {
+    const program = new Program(gl, {
       vertex: VERT,
       fragment: FRAG,
       uniforms: {
@@ -150,7 +155,7 @@ export default function Aurora(props: AuroraProps) {
           nextSwapTime = now + 10 + Math.random() * 10;
         }
 
-        let transitionT = Math.min(
+        const transitionT = Math.min(
           (now - transitionStart) / transitionDuration,
           1.0
         );
@@ -187,7 +192,7 @@ export default function Aurora(props: AuroraProps) {
 
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [amplitude]);
+  }, []);
 
   return <div ref={ctnDom} className="w-full h-full" />;
 }

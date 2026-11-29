@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { urlFor } from '@/lib/sanity/client';
+import type { SanityImageSource } from '@sanity/image-url';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 type GalleryData = {
@@ -10,7 +11,7 @@ type GalleryData = {
     url: string;
     caption: string;
     alt: string;
-    _rawImage?: any;
+    _rawImage?: SanityImageSource;
   }>;
 };
 
@@ -72,15 +73,24 @@ export default function GalleryContent({ data }: GalleryContentProps) {
 
   }, [lightboxOpen, currentImageIndex, data.images, imagesLoaded]);
 
+  // Lock page scroll while the lightbox is open. The cleanup also restores
+  // scrolling if the component unmounts with the lightbox still open.
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [lightboxOpen]);
+
   const openLightbox = (index: number) => {
     setCurrentImageIndex(index);
     setLightboxOpen(true);
-    document.body.style.overflow = 'hidden';
   };
 
   const closeLightbox = () => {
     setLightboxOpen(false);
-    document.body.style.overflow = 'unset';
   };
 
   const goToPrevious = () => {
